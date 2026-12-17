@@ -1,0 +1,18 @@
+{
+  "name": "Doilyco — Kitchen, Beauty & Everyday Living",
+  "short_name": "Doilyco",
+  "description": "Mobile-first shopping for thoughtful home & kitchen utensils, beauty rituals, and everyday essentials.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F5",
+  "theme_color": "#C25E43",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
