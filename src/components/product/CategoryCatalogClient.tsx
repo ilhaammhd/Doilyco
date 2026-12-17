@@ -57,11 +57,11 @@ export function CategoryCatalogClient({
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#1C1917]">
+        <h2 className="text-xl sm:text-2xl font-extrabold text-[#1D2A49]">
           {title}
         </h2>
         {subtitle && (
-          <p className="text-xs sm:text-sm text-[#78716C] mt-1">{subtitle}</p>
+          <p className="text-xs sm:text-sm text-[#5B6478] mt-1">{subtitle}</p>
         )}
       </div>
 
@@ -69,22 +69,22 @@ export function CategoryCatalogClient({
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
         <Link
           href="/categories"
-          className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+          className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
             activeCategorySlug === "all"
-              ? "bg-[#1C1917] text-white border-[#1C1917]"
-              : "bg-white text-[#44403C] border-[#E7E2DA]"
+              ? "bg-[#1D2A49] text-white border-[#1D2A49]"
+              : "bg-white text-[#1D2A49] border-[#E8E1D5]"
           }`}
         >
-          All
+          All Utensils
         </Link>
         {categories.map((c) => (
           <Link
             key={c.id}
             href={`/category/${c.slug}`}
-            className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition ${
+            className={`shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition ${
               activeCategorySlug === c.slug
-                ? "bg-[#C25E43] text-white border-[#C25E43]"
-                : "bg-white text-[#44403C] border-[#E7E2DA]"
+                ? "bg-[#1D2A49] text-white border-[#1D2A49]"
+                : "bg-white text-[#1D2A49] border-[#E8E1D5]"
             }`}
           >
             {c.name}
@@ -93,20 +93,20 @@ export function CategoryCatalogClient({
       </div>
 
       {/* Sticky Filter & Sort Bar */}
-      <div className="bg-white rounded-2xl border border-[#E7E2DA] p-2.5 flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
+      <div className="bg-white rounded-2xl border border-[#E8E1D5] p-2.5 flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[#A8A29E] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#8A93A6] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             value={filterText}
             onChange={(e) => setFilterText(e.target.value)}
             placeholder="Filter within this collection..."
-            className="w-full h-9 pl-9 pr-3 rounded-xl bg-[#FAF8F5] border border-[#E7E2DA] text-xs sm:text-sm focus:outline-none focus:border-[#C25E43]"
+            className="w-full h-9 pl-9 pr-3 rounded-xl bg-[#F9F6EF] border border-[#E8E1D5] text-xs sm:text-sm text-[#1D2A49] focus:outline-none focus:border-[#1D2A49]"
           />
         </div>
 
         <div className="flex items-center justify-between sm:justify-end gap-2">
-          <div className="flex items-center gap-1.5 text-xs text-[#78716C]">
+          <div className="flex items-center gap-1.5 text-xs text-[#5B6478]">
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span>{filtered.length} items</span>
           </div>
@@ -123,7 +123,7 @@ export function CategoryCatalogClient({
               )
             }
             aria-label="Sort products"
-            className="h-9 px-3 rounded-xl bg-[#FAF8F5] border border-[#E7E2DA] text-xs font-semibold text-[#1C1917] focus:outline-none"
+            className="h-9 px-3 rounded-xl bg-[#F9F6EF] border border-[#E8E1D5] text-xs font-bold text-[#1D2A49] focus:outline-none"
           >
             <option value="featured">Sort: Featured</option>
             <option value="price-asc">Price: Low to High</option>
@@ -135,14 +135,14 @@ export function CategoryCatalogClient({
 
       {/* Product Grid */}
       {filtered.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E7E2DA] py-12 text-center">
-          <p className="font-semibold text-sm text-[#1C1917]">
+        <div className="bg-white rounded-2xl border border-[#E8E1D5] py-12 text-center">
+          <p className="font-semibold text-sm text-[#1D2A49]">
             No products matched your filter.
           </p>
           <button
             type="button"
             onClick={() => setFilterText("")}
-            className="mt-2 text-xs font-bold text-[#C25E43] underline"
+            className="mt-2 text-xs font-bold text-[#1D2A49] underline"
           >
             Reset filter
           </button>

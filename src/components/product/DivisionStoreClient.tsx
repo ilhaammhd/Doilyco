@@ -119,7 +119,7 @@ export function DivisionStoreClient({
             placeholder={`Search inside ${
               divisionSlug === "homes" ? "Doilyco Homes" : "Doilyco Daily"
             }...`}
-            className="w-full h-9 pl-9 pr-3 rounded-xl bg-[#FAF8F5] border border-[#E7E2DA] text-xs sm:text-sm focus:outline-none focus:border-[#C25E43]"
+            className="w-full h-9 pl-9 pr-3 rounded-xl bg-[#F9F6EF] border border-[#E8E1D5] text-xs sm:text-sm text-[#1D2A49] focus:outline-none focus:border-[#1D2A49]"
           />
         </div>
 
@@ -163,7 +163,7 @@ export function DivisionStoreClient({
               setSelectedCategory("all");
               setSearchQuery("");
             }}
-            className="mt-2 text-xs font-bold text-[#C25E43] underline"
+            className="mt-2 text-xs font-bold text-[#1D2A49] underline"
           >
             Reset filters
           </button>
