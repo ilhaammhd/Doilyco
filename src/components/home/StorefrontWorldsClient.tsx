@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Tag, Zap, ShieldCheck, Truck } from "lucide-react";
 import { Category, Product } from "@/types";
-import { STORE_DIVISIONS } from "@/lib/divisions";
 import { useShopStore } from "@/store/useShopStore";
 import { ProductCard } from "@/components/product/ProductCard";
 import { DoilycoDailyComingSoon } from "@/components/home/DoilycoDailyComingSoon";
@@ -36,39 +35,36 @@ export function StorefrontWorldsClient({ categories, products }: Props) {
     return <DoilycoDailyComingSoon />;
   }
 
-  const division = STORE_DIVISIONS.homes;
-  const storeCategories = categories.filter((c) =>
-    division.categorySlugs.includes(c.slug)
-  );
-  const storeProducts = products.filter(
-    (p) => p.categorySlug && division.categorySlugs.includes(p.categorySlug)
-  );
+  // Dynamic categories & products: includes ALL admin-added categories & products!
+  const storeCategories = categories;
+  const storeProducts = products;
 
   const filteredProducts =
     selectedCatSlug === "all"
       ? storeProducts
       : storeProducts.filter((p) => p.categorySlug === selectedCatSlug);
 
-  const bestsellers = storeProducts.filter((p) => p.isBestseller || p.isFeatured);
+  const bestsellers = storeProducts.filter(
+    (p) => p.isBestseller || p.isFeatured
+  );
 
   return (
     <div className="max-w-6xl mx-auto px-3 sm:px-6 pt-3.5 pb-12 space-y-5">
-      {/* 1. ZEPTO-STYLE KITCHEN UTENSIL CATEGORY TILES */}
-      <section aria-label="Shop kitchen utensils by type">
+      {/* 1. HORIZONTAL SCROLLABLE DYNAMIC CATEGORY TILES */}
+      <section aria-label="Shop by category">
         <div className="flex items-center justify-between mb-2.5">
           <h2 className="font-extrabold text-sm sm:text-base text-[#1D2A49] tracking-tight">
-            Shop Kitchen Utensils
+            Shop by Category
           </h2>
           <Link
             href="/categories"
             className="text-xs font-bold text-[#1D2A49] flex items-center gap-0.5"
           >
-            <span>All Utensils</span>
+            <span>All Categories ({storeCategories.length})</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
-        {/* Horizontal Scrollable Category Tiles Strip */}
         <div className="flex items-start gap-2.5 sm:gap-3.5 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
           <button
             type="button"
@@ -84,7 +80,7 @@ export function StorefrontWorldsClient({ categories, products }: Props) {
             >
               <img
                 src="/api/art/artisan-silicone-acacia-utensil-set?v=1"
-                alt="All Kitchen Utensils"
+                alt="All Products"
                 className="w-full h-full object-cover rounded-xl"
               />
             </div>
@@ -95,12 +91,16 @@ export function StorefrontWorldsClient({ categories, products }: Props) {
                   : "font-semibold text-[#5B6478]"
               }`}
             >
-              All Utensils
+              All Items
             </span>
           </button>
 
           {storeCategories.map((cat) => {
             const active = selectedCatSlug === cat.slug;
+            const thumb =
+              cat.image ||
+              UTENSIL_CATEGORY_THUMBNAILS[cat.slug] ||
+              "/icon.svg";
             return (
               <button
                 key={cat.id}
@@ -116,7 +116,7 @@ export function StorefrontWorldsClient({ categories, products }: Props) {
                   }`}
                 >
                   <img
-                    src={UTENSIL_CATEGORY_THUMBNAILS[cat.slug] || "/icon.svg"}
+                    src={thumb}
                     alt={cat.name}
                     className="w-full h-full object-cover rounded-xl"
                   />
@@ -136,15 +136,16 @@ export function StorefrontWorldsClient({ categories, products }: Props) {
         </div>
       </section>
 
-      {/* 2. DOILYCO HOME HERO BANNER (Midnight Navy + Champagne Sand) */}
+      {/* 2. DOILYCO HOME HERO BANNER */}
       <section className="rounded-3xl bg-gradient-to-r from-[#131C33] via-[#1D2A49] to-[#2B3E6B] text-white p-4 sm:p-6 shadow-sm flex items-center justify-between gap-4">
         <div className="space-y-1.5 max-w-lg">
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/12 text-[10px] font-extrabold uppercase tracking-wider text-[#E5D3BE]">
-            <Zap className="w-3 h-3 fill-[#E5D3BE] text-[#E5D3BE]" />
-            <span>DOILYCO HOME • KITCHEN UTENSILS</span>
+            <Zap className="w-3.5 h-3.5 fill-[#E5D3BE] text-[#E5D3BE]" />
+            <span>DOILYCO HOME • SPECIAL NEGOTIATED DEALS</span>
           </div>
           <h1 className="text-lg sm:text-2xl font-extrabold leading-snug tracking-tight">
-            Up to 28% Off Silicone Spatulas, Damascus Knives &amp; Prep Tools
+            Special Deal Prices on Silicone Spatulas, Damascus Knives &amp;
+            Kitchen Essentials
           </h1>
           <p className="text-[11px] sm:text-xs text-white/85">
             <strong className="bg-[#D8C7B3] text-[#131C33] px-1.5 py-0.5 rounded font-extrabold">
@@ -156,12 +157,12 @@ export function StorefrontWorldsClient({ categories, products }: Props) {
 
         <img
           src="/api/art/artisan-silicone-acacia-utensil-set?v=1"
-          alt="Doilyco Home Kitchen Utensils"
+          alt="Doilyco Home"
           className="w-20 h-20 sm:w-28 sm:h-28 rounded-2xl object-cover border-2 border-[#D8C7B3]/40 shrink-0"
         />
       </section>
 
-      {/* 3. FILTERED VIEW OR UTENSIL SHELVES */}
+      {/* 3. FILTERED VIEW OR DYNAMIC CATEGORY SHELVES */}
       {selectedCatSlug !== "all" ? (
         <section className="space-y-3">
           <div className="flex items-center justify-between">
@@ -174,37 +175,46 @@ export function StorefrontWorldsClient({ categories, products }: Props) {
               onClick={() => setSelectedCatSlug("all")}
               className="text-xs font-bold text-[#1D2A49] underline"
             >
-              Show All Kitchen Utensils
+              Show All Products
             </button>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-4">
-            {filteredProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        </section>
-      ) : (
-        <>
-          {/* Bestselling Utensils Shelf */}
-          <section className="space-y-2.5">
-            <div>
-              <h2 className="font-extrabold text-base sm:text-lg text-[#1D2A49]">
-                Bestselling Kitchen Utensils
-              </h2>
-              <p className="text-[11px] text-[#5B6478]">
-                Tap ADD for instant 1-step ordering
-              </p>
+          {filteredProducts.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-[#E8E1D5] py-10 text-center text-xs text-[#5B6478]">
+              No products listed in this category yet.
             </div>
-
+          ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-4">
-              {bestsellers.map((p) => (
+              {filteredProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
             </div>
-          </section>
+          )}
+        </section>
+      ) : (
+        <>
+          {/* Bestsellers Shelf */}
+          {bestsellers.length > 0 && (
+            <section className="space-y-2.5">
+              <div>
+                <h2 className="font-extrabold text-base sm:text-lg text-[#1D2A49]">
+                  Bestselling Picks &amp; Top Offers
+                </h2>
+                <p className="text-[11px] text-[#5B6478]">
+                  Check product pages for Special Negotiated Deal prices &amp;
+                  4+ photos
+                </p>
+              </div>
 
-          {/* Individual Kitchen Utensil Shelves */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-4">
+                {bestsellers.map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Individual Dynamic Category Shelves */}
           {storeCategories.map((cat) => {
             const catItems = storeProducts.filter(
               (p) => p.categorySlug === cat.slug
@@ -259,9 +269,9 @@ export function StorefrontWorldsClient({ categories, products }: Props) {
           </span>
         </div>
         <div className="bg-white rounded-2xl border border-[#E8E1D5] p-2.5 flex items-center gap-2">
-          <Tag className="w-4 h-4 text-[#9A7B56] shrink-0" />
+          <Tag className="w-4 h-4 text-[#15803D] shrink-0" />
           <span className="text-[11px] font-bold text-[#1D2A49]">
-            UPI Free Ship
+            Deal Offers
           </span>
         </div>
       </section>

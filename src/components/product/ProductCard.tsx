@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Star, Heart } from "lucide-react";
+import { Star, Heart, Tag } from "lucide-react";
 import { Product } from "@/types";
 import { useShopStore } from "@/store/useShopStore";
 import { formatMoney, getDiscountPercent } from "@/lib/currency";
@@ -24,6 +24,7 @@ export function ProductCard({ product }: { product: Product }) {
   const primaryVariant = product.variants[0];
   if (!primaryVariant) return null;
 
+  const activeCurrency = mounted ? currency : "INR";
   const discount = getDiscountPercent(
     primaryVariant.priceCents,
     primaryVariant.compareAtCents
@@ -101,18 +102,26 @@ export function ProductCard({ product }: { product: Product }) {
             />
           </button>
 
-          {/* Compact Rating Pill */}
-          <div className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded-md bg-white/95 backdrop-blur-xs border border-[#E8E1D5] flex items-center gap-0.5 text-[10px] font-bold text-[#1D2A49]">
-            <Star className="w-2.5 h-2.5 fill-[#15803D] text-[#15803D]" />
-            <span>{product.rating.toFixed(1)}</span>
-            <span className="text-[#5B6478] font-normal">
-              ({product.reviewCount})
-            </span>
+          {/* Compact Rating + Multi-Photo Count Pill */}
+          <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between pointer-events-none">
+            <div className="px-1.5 py-0.5 rounded-md bg-white/95 backdrop-blur-xs border border-[#E8E1D5] flex items-center gap-0.5 text-[10px] font-bold text-[#1D2A49]">
+              <Star className="w-2.5 h-2.5 fill-[#15803D] text-[#15803D]" />
+              <span>{product.rating.toFixed(1)}</span>
+              <span className="text-[#5B6478] font-normal">
+                ({product.reviewCount})
+              </span>
+            </div>
+
+            {product.images.length > 1 && (
+              <span className="px-1.5 py-0.5 rounded-md bg-[#131C33]/75 text-white text-[9px] font-bold">
+                {product.images.length} pics
+              </span>
+            )}
           </div>
         </div>
 
         {/* Info Body */}
-        <div className="p-2.5 sm:p-3">
+        <div className="p-2.5 sm:p-3 space-y-1.5">
           <Link
             href={`/product/${product.slug}`}
             className="block font-bold text-xs sm:text-[13px] text-[#1D2A49] leading-snug line-clamp-2 min-h-[2.1rem]"
@@ -120,27 +129,29 @@ export function ProductCard({ product }: { product: Product }) {
             {product.name}
           </Link>
 
-          <div className="mt-1 flex items-center justify-between gap-1">
+          <div className="flex items-center justify-between gap-1">
             <span className="text-[11px] text-[#5B6478] truncate">
               {primaryVariant.label}
             </span>
-            {product.variants.length > 1 && (
-              <button
-                type="button"
-                onClick={() => setQuickAddProduct(product)}
-                className="flex items-center -space-x-1 shrink-0"
-                aria-label="Choose option"
-              >
-                {product.variants.slice(0, 3).map((v) => (
-                  <span
-                    key={v.id}
-                    className="w-3 h-3 rounded-full border border-white ring-1 ring-[#D8C7B3]"
-                    style={{ backgroundColor: v.colorHex || "#1D2A49" }}
-                  />
-                ))}
-              </button>
-            )}
+            <span className="text-[10px] font-bold text-[#15803D] shrink-0">
+              Free Delivery
+            </span>
           </div>
+
+          {/* Meesho / Flipkart Special Negotiated Price Strip */}
+          {primaryVariant.negotiatedCents &&
+            primaryVariant.negotiatedCents < primaryVariant.priceCents && (
+              <Link
+                href={`/product/${product.slug}`}
+                className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[#EBF7EE] border border-[#BBE5C5] text-[10px] sm:text-[11px] font-extrabold text-[#15803D]"
+              >
+                <Tag className="w-3 h-3 shrink-0" />
+                <span className="truncate">
+                  Deal Price:{" "}
+                  {formatMoney(primaryVariant.negotiatedCents, activeCurrency)}
+                </span>
+              </Link>
+            )}
         </div>
       </div>
 
@@ -148,14 +159,11 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="px-2.5 pb-2.5 sm:px-3 sm:pb-3 pt-0.5 flex items-center justify-between gap-2">
         <div className="leading-tight">
           <div className="font-extrabold text-sm sm:text-[15px] text-[#1D2A49]">
-            {formatMoney(primaryVariant.priceCents, mounted ? currency : "INR")}
+            {formatMoney(primaryVariant.priceCents, activeCurrency)}
           </div>
           {primaryVariant.compareAtCents && (
             <div className="text-[10px] sm:text-[11px] text-[#8A93A6] line-through">
-              {formatMoney(
-                primaryVariant.compareAtCents,
-                mounted ? currency : "INR"
-              )}
+              {formatMoney(primaryVariant.compareAtCents, activeCurrency)}
             </div>
           )}
         </div>

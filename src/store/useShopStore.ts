@@ -121,6 +121,7 @@ export const useShopStore = create<ShopState>()(
               image: product.images[0] || "/icon.svg",
               unitCents: variant.priceCents,
               compareAtCents: variant.compareAtCents,
+              negotiatedCents: variant.negotiatedCents,
               quantity: Math.min(variant.stockQty, qty),
               maxStock: variant.stockQty,
             },

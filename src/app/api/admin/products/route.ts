@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   createProduct,
+  deleteProduct,
   getCategories,
+  getDailyWaitlist,
   getProducts,
   updateVariantStockAndPrice,
 } from "@/lib/db";
@@ -9,7 +11,8 @@ import {
 export async function GET() {
   const products = getProducts({ includeInactive: true });
   const categories = getCategories();
-  return NextResponse.json({ products, categories });
+  const waitlist = getDailyWaitlist();
+  return NextResponse.json({ products, categories, waitlist });
 }
 
 export async function POST(request: NextRequest) {
@@ -24,23 +27,31 @@ export async function POST(request: NextRequest) {
 
     const product = createProduct({
       name: body.name,
-      subtitle: body.subtitle || "Curated Doilyco Essential",
+      subtitle: body.subtitle || "Curated doilyco home Essential",
       description:
         body.description ||
-        "Thoughtfully selected for daily comfort, durability, and effortless living.",
+        "Thoughtfully selected for daily comfort, durability, and effortless cooking.",
       categoryId: body.categoryId,
       badge: body.badge,
+      images: Array.isArray(body.images) ? body.images : undefined,
       imageUrl: body.imageUrl,
-      priceCents: Number(body.priceCents ?? 2500),
+      priceCents: Number(body.priceCents ?? 49900),
       compareAtCents: body.compareAtCents
         ? Number(body.compareAtCents)
-        : undefined,
+        : null,
+      negotiatedCents: body.negotiatedCents
+        ? Number(body.negotiatedCents)
+        : null,
       variantLabel: body.variantLabel || "Standard",
       colorHex: body.colorHex,
       stockQty: Number(body.stockQty ?? 25),
+      variants: Array.isArray(body.variants) ? body.variants : undefined,
       highlights: Array.isArray(body.highlights) ? body.highlights : undefined,
-      specs: typeof body.specs === "object" ? body.specs : undefined,
+      offers: Array.isArray(body.offers) ? body.offers : undefined,
+      specs:
+        body.specs && typeof body.specs === "object" ? body.specs : undefined,
       isFeatured: Boolean(body.isFeatured),
+      isBestseller: Boolean(body.isBestseller),
     });
 
     return NextResponse.json({ product }, { status: 201 });
@@ -65,6 +76,18 @@ export async function PATCH(request: NextRequest) {
         body.stockQty !== undefined ? Number(body.stockQty) : undefined,
       priceCents:
         body.priceCents !== undefined ? Number(body.priceCents) : undefined,
+      compareAtCents:
+        body.compareAtCents !== undefined
+          ? body.compareAtCents
+            ? Number(body.compareAtCents)
+            : null
+          : undefined,
+      negotiatedCents:
+        body.negotiatedCents !== undefined
+          ? body.negotiatedCents
+            ? Number(body.negotiatedCents)
+            : null
+          : undefined,
     });
 
     if (!ok) {
@@ -76,7 +99,25 @@ export async function PATCH(request: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch (err) {
     const message =
-      err instanceof Error ? err.message : "Failed to update inventory.";
+      err instanceof Error ? err.message : "Failed to update product.";
+    return NextResponse.json({ error: message }, { status: 400 });
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const id = request.nextUrl.searchParams.get("id");
+    if (!id) {
+      return NextResponse.json(
+        { error: "Product id is required." },
+        { status: 400 }
+      );
+    }
+    deleteProduct(id);
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to delete product.";
     return NextResponse.json({ error: message }, { status: 400 });
   }
 }

@@ -4,6 +4,7 @@ export interface SeedCategory {
   slug: string;
   description: string;
   icon: string;
+  image: string;
   accentColor: string;
   sortOrder: number;
 }
@@ -13,8 +14,9 @@ export interface SeedVariant {
   sku: string;
   label: string;
   colorHex: string | null;
-  priceCents: number;
-  compareAtCents: number | null;
+  priceCents: number; // Exact INR Paise (₹1 = 100)
+  compareAtCents: number | null; // Exact MRP in INR Paise
+  negotiatedCents: number | null; // Special / Negotiated Price in INR Paise
   stockQty: number;
 }
 
@@ -38,6 +40,7 @@ export interface SeedProduct {
   images: string[];
   specs: Record<string, string>;
   highlights: string[];
+  offers: string[];
   rating: number;
   reviewCount: number;
   isFeatured: boolean;
@@ -45,6 +48,13 @@ export interface SeedProduct {
   variants: SeedVariant[];
   reviews: SeedReview[];
 }
+
+const DEFAULT_OFFERS = [
+  "Special Price: Direct WhatsApp Negotiated Deal price unlocked on this item",
+  "Prepaid Offer: Zero extra fee + FREE Delivery on UPI / Online payment",
+  "Combo Offer: Buy any 2 kitchen utensils & ask for extra 10% bundle discount on WhatsApp",
+  "COD Available: Pay on delivery anywhere with just ₹39 COD handling charge",
+];
 
 export const SEED_CATEGORIES: SeedCategory[] = [
   {
@@ -54,6 +64,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
     description:
       "Complete countertop utensil kits with ceramic crocks and acacia or stainless handles.",
     icon: "Utensils",
+    image: "/api/art/artisan-silicone-acacia-utensil-set?v=1",
     accentColor: "#1D2A49",
     sortOrder: 1,
   },
@@ -64,6 +75,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
     description:
       "Scratch-safe silicone spatulas, slotted fish turners, and hand-carved wooden spurtles.",
     icon: "Utensils",
+    image: "/api/art/seamless-unibody-silicone-spatula-trio?v=1",
     accentColor: "#1D2A49",
     sortOrder: 2,
   },
@@ -74,6 +86,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
     description:
       "Forged Damascus chef knives, Santoku blades, and detachable kitchen shears.",
     icon: "Utensils",
+    image: "/api/art/forged-8-inch-damascus-chefs-knife?v=1",
     accentColor: "#1D2A49",
     sortOrder: 3,
   },
@@ -84,6 +97,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
     description:
       "One-hand pull-lock cooking tongs, grill tweezers, and non-scratch air-fryer tongs.",
     icon: "Utensils",
+    image: "/api/art/one-hand-locking-silicone-tongs-duo?v=1",
     accentColor: "#1D2A49",
     sortOrder: 4,
   },
@@ -94,6 +108,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
     description:
       "Drip-free pour-spout soup ladles, deep curry spoons, and pasta servers.",
     icon: "Utensils",
+    image: "/api/art/drip-free-pour-spout-soup-ladle-set?v=1",
     accentColor: "#1D2A49",
     sortOrder: 5,
   },
@@ -104,6 +119,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
     description:
       "French balloon whisks, silicone basting brushes, and dough bench scrapers.",
     icon: "Utensils",
+    image: "/api/art/french-balloon-whisk-basting-brush-duo?v=1",
     accentColor: "#1D2A49",
     sortOrder: 6,
   },
@@ -114,6 +130,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
     description:
       "Woven stainless spider skimmers, fine-mesh tea/flour sieves, and oil strainers.",
     icon: "Utensils",
+    image: "/api/art/woven-spider-skimmer-fine-strainer-duo?v=1",
     accentColor: "#1D2A49",
     sortOrder: 7,
   },
@@ -124,6 +141,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
     description:
       "Engraved brass measuring spoons, swivel Y-peelers, and micro-zester graters.",
     icon: "Utensils",
+    image: "/api/art/engraved-measuring-cups-spoons-peeler-kit?v=1",
     accentColor: "#1D2A49",
     sortOrder: 8,
   },
@@ -143,18 +161,23 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "/api/art/artisan-silicone-acacia-utensil-set?v=1",
       "/api/art/artisan-silicone-acacia-utensil-set?v=2",
       "/api/art/artisan-silicone-acacia-utensil-set?v=3",
+      "/api/art/artisan-silicone-acacia-utensil-set?v=4",
     ],
     specs: {
       Material: "Platinum Food-Grade Silicone & Natural Acacia Wood",
+      "Pack Of": "7 Pieces (6 Utensils + 1 Ceramic Holder)",
       "Heat Resistance": "Up to 232°C / 450°F",
-      "Pieces Included":
-        "Turner, Soup Ladle, Basting Brush, Spatula, Spoonula, Whisk + Ceramic Crock",
       "Food Safety": "100% BPA-Free, PTFE-Free & Odor Resistant",
+      "Country of Origin": "India",
     },
     highlights: [
       "Scratch-safe for ceramic & non-stick cookware",
       "Seamless heads trap zero food residue",
       "Includes weighted matte ceramic countertop caddy",
+    ],
+    offers: [
+      "Special Negotiated Price: Get it for ₹1,349 on direct WhatsApp Prepaid order",
+      ...DEFAULT_OFFERS.slice(1),
     ],
     rating: 4.9,
     reviewCount: 214,
@@ -166,8 +189,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-UT-001-TC",
         label: "7-Pc Set • Terracotta",
         colorHex: "#C25E43",
-        priceCents: 3400,
-        compareAtCents: 4600,
+        priceCents: 149900,
+        compareAtCents: 219900,
+        negotiatedCents: 134900,
         stockQty: 42,
       },
       {
@@ -175,8 +199,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-UT-001-SG",
         label: "7-Pc Set • Sage Olive",
         colorHex: "#5F7A61",
-        priceCents: 3400,
-        compareAtCents: 4600,
+        priceCents: 149900,
+        compareAtCents: 219900,
+        negotiatedCents: 134900,
         stockQty: 28,
       },
       {
@@ -184,8 +209,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-UT-001-OT",
         label: "7-Pc Set • Oat Cream",
         colorHex: "#D8CFC2",
-        priceCents: 3400,
-        compareAtCents: 4600,
+        priceCents: 149900,
+        compareAtCents: 219900,
+        negotiatedCents: 134900,
         stockQty: 35,
       },
     ],
@@ -222,9 +248,12 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     images: [
       "/api/art/pro-forged-stainless-utensil-rack-set?v=1",
       "/api/art/pro-forged-stainless-utensil-rack-set?v=2",
+      "/api/art/pro-forged-stainless-utensil-rack-set?v=3",
+      "/api/art/pro-forged-stainless-utensil-rack-set?v=4",
     ],
     specs: {
       Material: "18/10 (304) Brushed Stainless Steel",
+      "Pack Of": "6 Pieces + Countertop Rack",
       "Dishwasher Safe": "Yes — Rust & Warp Proof",
       Included:
         "Skimmer, Deep Ladle, Slotted Turner, Pasta Server, Carving Fork + Counter Stand",
@@ -234,6 +263,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Hollow stay-cool handles never overheat on stove",
       "Space-saving vertical countertop stand included",
     ],
+    offers: DEFAULT_OFFERS,
     rating: 4.8,
     reviewCount: 132,
     isFeatured: true,
@@ -244,8 +274,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-UT-002-SS",
         label: "6-Piece Steel Set",
         colorHex: "#9CA3AF",
-        priceCents: 4600,
-        compareAtCents: 6200,
+        priceCents: 189900,
+        compareAtCents: 269900,
+        negotiatedCents: 174900,
         stockQty: 24,
       },
     ],
@@ -263,9 +294,12 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     images: [
       "/api/art/seamless-unibody-silicone-spatula-trio?v=1",
       "/api/art/seamless-unibody-silicone-spatula-trio?v=2",
+      "/api/art/seamless-unibody-silicone-spatula-trio?v=3",
+      "/api/art/seamless-unibody-silicone-spatula-trio?v=4",
     ],
     specs: {
       Construction: "1-Piece Molded Platinum Silicone over Steel Core",
+      "Pack Of": "3 Spatulas",
       "Max Temp": "260°C / 500°F High-Heat Safe",
       "Dishwasher Safe": "100% Top & Bottom Rack Safe",
     },
@@ -274,6 +308,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Rigid steel core + soft flexible non-scratch rim",
       "Dishwasher-safe hygienic unibody build",
     ],
+    offers: DEFAULT_OFFERS,
     rating: 4.9,
     reviewCount: 286,
     isFeatured: true,
@@ -284,8 +319,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-SP-001-TC",
         label: "Set of 3 • Terracotta",
         colorHex: "#C25E43",
-        priceCents: 1600,
-        compareAtCents: 2200,
+        priceCents: 59900,
+        compareAtCents: 89900,
+        negotiatedCents: 52900,
         stockQty: 65,
       },
       {
@@ -293,8 +329,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-SP-001-CH",
         label: "Set of 3 • Espresso",
         colorHex: "#292524",
-        priceCents: 1600,
-        compareAtCents: 2200,
+        priceCents: 59900,
+        compareAtCents: 89900,
+        negotiatedCents: 52900,
         stockQty: 48,
       },
     ],
@@ -309,7 +346,12 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Glides effortlessly beneath delicate crepes, crispy dosas, sunny-side eggs, and flaky fish fillets without tearing.",
     categoryId: "cat_spatulas",
     badge: "Chef Favorite",
-    images: ["/api/art/beveled-flex-slotted-turner-flipper?v=1"],
+    images: [
+      "/api/art/beveled-flex-slotted-turner-flipper?v=1",
+      "/api/art/beveled-flex-slotted-turner-flipper?v=2",
+      "/api/art/beveled-flex-slotted-turner-flipper?v=3",
+      "/api/art/beveled-flex-slotted-turner-flipper?v=4",
+    ],
     specs: {
       Blade: "Flexible Spring Steel + High-Temp Silicone Bevel Edge",
       Handle: "Riveted American Walnut",
@@ -320,6 +362,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Wide slots drain excess oil instantly",
       "Safe on cast iron, carbon steel & ceramic non-stick",
     ],
+    offers: DEFAULT_OFFERS,
     rating: 4.8,
     reviewCount: 167,
     isFeatured: false,
@@ -330,8 +373,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-SP-002-STD",
         label: "12.5-Inch Slotted Turner",
         colorHex: "#57534E",
-        priceCents: 1400,
-        compareAtCents: 1900,
+        priceCents: 49900,
+        compareAtCents: 74900,
+        negotiatedCents: 44900,
         stockQty: 53,
       },
     ],
@@ -346,17 +390,23 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Naturally dense, moisture-resistant teak wood utensils shaped to reach every curved corner of your pots and kadhais without scratching.",
     categoryId: "cat_spatulas",
     badge: "Eco Craft",
-    images: ["/api/art/hand-carved-teak-spurtle-saute-set?v=1"],
+    images: [
+      "/api/art/hand-carved-teak-spurtle-saute-set?v=1",
+      "/api/art/hand-carved-teak-spurtle-saute-set?v=2",
+      "/api/art/hand-carved-teak-spurtle-saute-set?v=3",
+      "/api/art/hand-carved-teak-spurtle-saute-set?v=4",
+    ],
     specs: {
       Wood: "100% Solid Sustainably Harvested Teak",
       Finish: "Food-Safe Organic Beeswax & Mineral Oil",
-      Pieces: "Wide Sauté Turner, Slotted Spurtle, Medium Stirrer, Jar Spurtle",
+      "Pack Of": "4 Wooden Utensils",
     },
     highlights: [
       "Naturally antibacterial tight wood grain",
       "Never conducts heat—comfortable for slow simmering",
       "Zero glue, zero lacquer, zero microplastics",
     ],
+    offers: DEFAULT_OFFERS,
     rating: 4.8,
     reviewCount: 119,
     isFeatured: false,
@@ -367,8 +417,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-SP-003-4PC",
         label: "4-Piece Teak Set",
         colorHex: "#92400E",
-        priceCents: 2100,
-        compareAtCents: 2800,
+        priceCents: 79900,
+        compareAtCents: 119900,
+        negotiatedCents: 69900,
         stockQty: 44,
       },
     ],
@@ -386,6 +437,8 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     images: [
       "/api/art/forged-8-inch-damascus-chefs-knife?v=1",
       "/api/art/forged-8-inch-damascus-chefs-knife?v=2",
+      "/api/art/forged-8-inch-damascus-chefs-knife?v=3",
+      "/api/art/forged-8-inch-damascus-chefs-knife?v=4",
     ],
     specs: {
       "Blade Steel": "67-Layer VG-10 Core Damascus Stainless Steel",
@@ -398,6 +451,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Includes magnetic walnut blade sheath for safe drawer storage",
       "Ergonomic bolster fits all hand sizes comfortably",
     ],
+    offers: DEFAULT_OFFERS,
     rating: 4.9,
     reviewCount: 148,
     isFeatured: true,
@@ -408,8 +462,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-KN-001-8IN",
         label: "8-Inch Chef Knife",
         colorHex: "#78716C",
-        priceCents: 5800,
-        compareAtCents: 7500,
+        priceCents: 219900,
+        compareAtCents: 299900,
+        negotiatedCents: 199900,
         stockQty: 19,
       },
       {
@@ -417,8 +472,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-KN-001-DUO",
         label: "Chef 8\" + Paring 4\" Duo",
         colorHex: "#44403C",
-        priceCents: 7900,
-        compareAtCents: 10400,
+        priceCents: 289900,
+        compareAtCents: 399900,
+        negotiatedCents: 264900,
         stockQty: 12,
       },
     ],
@@ -442,7 +498,12 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Snip fresh coriander, trim poultry, crack walnuts, and open stubborn packages cleanly. Blades unhook at 90° for full sanitizing.",
     categoryId: "cat_knives",
     badge: "Smart Prep",
-    images: ["/api/art/forged-kitchen-herb-poultry-shears?v=1"],
+    images: [
+      "/api/art/forged-kitchen-herb-poultry-shears?v=1",
+      "/api/art/forged-kitchen-herb-poultry-shears?v=2",
+      "/api/art/forged-kitchen-herb-poultry-shears?v=3",
+      "/api/art/forged-kitchen-herb-poultry-shears?v=4",
+    ],
     specs: {
       Steel: "High-Carbon 420J2 Japanese Stainless Steel",
       Feature: "90° Quick-Detach Pivot + Built-In Bottle/Nut Opener",
@@ -453,6 +514,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Micro-serrated lower blade grips slippery stems & skin",
       "Ambidextrous cushioned non-slip handles",
     ],
+    offers: DEFAULT_OFFERS,
     rating: 4.8,
     reviewCount: 97,
     isFeatured: false,
@@ -463,8 +525,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-KN-002-STD",
         label: "Heavy-Duty Detachable Shears",
         colorHex: "#1C1917",
-        priceCents: 1500,
-        compareAtCents: 2000,
+        priceCents: 54900,
+        compareAtCents: 79900,
+        negotiatedCents: 48900,
         stockQty: 58,
       },
     ],
@@ -479,7 +542,12 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Toss salads, sear proteins, and flip air-fryer veggies with precision. Elevated integrated stand props keep messy tips off your kitchen counter.",
     categoryId: "cat_tongs",
     badge: "2-Pack Value",
-    images: ["/api/art/one-hand-locking-silicone-tongs-duo?v=1"],
+    images: [
+      "/api/art/one-hand-locking-silicone-tongs-duo?v=1",
+      "/api/art/one-hand-locking-silicone-tongs-duo?v=2",
+      "/api/art/one-hand-locking-silicone-tongs-duo?v=3",
+      "/api/art/one-hand-locking-silicone-tongs-duo?v=4",
+    ],
     specs: {
       Sizes: "9-Inch Everyday Prep Tong + 12-Inch Grill/Stove Tong",
       Frame: "1mm Extra-Thick 304 Stainless Steel",
@@ -490,6 +558,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Built-in feet keep dirty tips off your countertop",
       "Includes both 9-inch and 12-inch sizes",
     ],
+    offers: DEFAULT_OFFERS,
     rating: 4.9,
     reviewCount: 204,
     isFeatured: true,
@@ -500,8 +569,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-LD-001-TC",
         label: "9\" + 12\" Duo • Terracotta",
         colorHex: "#C25E43",
-        priceCents: 1800,
-        compareAtCents: 2500,
+        priceCents: 69900,
+        compareAtCents: 99900,
+        negotiatedCents: 62900,
         stockQty: 61,
       },
       {
@@ -509,8 +579,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-LD-001-SG",
         label: "9\" + 12\" Duo • Sage",
         colorHex: "#5F7A61",
-        priceCents: 1800,
-        compareAtCents: 2500,
+        priceCents: 69900,
+        compareAtCents: 99900,
+        negotiatedCents: 62900,
         stockQty: 39,
       },
     ],
@@ -525,7 +596,12 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Serve hot dals, curries, gravies, and broths without a single drop hitting your tablecloth. Includes a matching deep solid basting & serving spoon.",
     categoryId: "cat_ladles",
     badge: "Zero Drip",
-    images: ["/api/art/drip-free-pour-spout-soup-ladle-set?v=1"],
+    images: [
+      "/api/art/drip-free-pour-spout-soup-ladle-set?v=1",
+      "/api/art/drip-free-pour-spout-soup-ladle-set?v=2",
+      "/api/art/drip-free-pour-spout-soup-ladle-set?v=3",
+      "/api/art/drip-free-pour-spout-soup-ladle-set?v=4",
+    ],
     specs: {
       Material: "Heavy-Gauge 304 Brushed Stainless Steel",
       Capacity: "150 ml Deep Ladle + 60 ml Serving Spoon",
@@ -536,6 +612,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Thick one-piece forged neck never bends on thick stews",
       "Dishwasher-safe mirror rim & brushed grip",
     ],
+    offers: DEFAULT_OFFERS,
     rating: 4.8,
     reviewCount: 112,
     isFeatured: false,
@@ -546,8 +623,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-LD-003-2PC",
         label: "Ladle + Serving Spoon Duo",
         colorHex: "#9CA3AF",
-        priceCents: 1700,
-        compareAtCents: 2300,
+        priceCents: 64900,
+        compareAtCents: 89900,
+        negotiatedCents: 57900,
         stockQty: 42,
       },
     ],
@@ -562,7 +640,12 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "High-tension spring-steel wires incorporate air twice as fast for fluffy omelettes, pancakes, and whipped cream, paired with a heat-proof pastry/tawa oil brush.",
     categoryId: "cat_whisks",
     badge: "Whip & Bake",
-    images: ["/api/art/french-balloon-whisk-basting-brush-duo?v=1"],
+    images: [
+      "/api/art/french-balloon-whisk-basting-brush-duo?v=1",
+      "/api/art/french-balloon-whisk-basting-brush-duo?v=2",
+      "/api/art/french-balloon-whisk-basting-brush-duo?v=3",
+      "/api/art/french-balloon-whisk-basting-brush-duo?v=4",
+    ],
     specs: {
       Whisk: "28 cm 11-Tine 304 Stainless Steel Balloon Whisk",
       Brush: "26 cm One-Piece Platinum Silicone Oil & Glaze Brush",
@@ -573,6 +656,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Silicone bristles never shed into hot pans or marinades",
       "Balanced weighted grip reduces wrist strain",
     ],
+    offers: DEFAULT_OFFERS,
     rating: 4.9,
     reviewCount: 129,
     isFeatured: false,
@@ -583,8 +667,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-WH-001-2PC",
         label: "Whisk + Basting Brush Duo",
         colorHex: "#9CA3AF",
-        priceCents: 1500,
-        compareAtCents: 2100,
+        priceCents: 57900,
+        compareAtCents: 79900,
+        negotiatedCents: 51900,
         stockQty: 47,
       },
     ],
@@ -599,7 +684,12 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Lift crispy puris, pakoras, blanched veggies, and dumplings out of boiling oil or water in seconds while draining cleanly.",
     categoryId: "cat_strainers",
     badge: "Stove Classic",
-    images: ["/api/art/woven-spider-skimmer-fine-strainer-duo?v=1"],
+    images: [
+      "/api/art/woven-spider-skimmer-fine-strainer-duo?v=1",
+      "/api/art/woven-spider-skimmer-fine-strainer-duo?v=2",
+      "/api/art/woven-spider-skimmer-fine-strainer-duo?v=3",
+      "/api/art/woven-spider-skimmer-fine-strainer-duo?v=4",
+    ],
     specs: {
       Material: "18/8 Rust-Proof Woven Stainless Steel",
       Sizes: "14 cm Spider Skimmer + 10 cm Fine Double-Mesh Sieve",
@@ -610,6 +700,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Reinforced outer rim never warps or unravels",
       "Resting hook sits securely across pots and bowls",
     ],
+    offers: DEFAULT_OFFERS,
     rating: 4.8,
     reviewCount: 141,
     isFeatured: false,
@@ -620,8 +711,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-ST-001-2PC",
         label: "Spider Skimmer + Fine Sieve",
         colorHex: "#9CA3AF",
-        priceCents: 1900,
-        compareAtCents: 2600,
+        priceCents: 74900,
+        compareAtCents: 109900,
+        negotiatedCents: 67900,
         stockQty: 38,
       },
     ],
@@ -636,7 +728,12 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Deeply stamped metric & cup measurements on heavy-gauge nesting spoons and cups that fit narrow spice jars, paired with a Japanese-blade Y-peeler.",
     categoryId: "cat_prep",
     badge: "Baker's Pick",
-    images: ["/api/art/engraved-measuring-cups-spoons-peeler-kit?v=1"],
+    images: [
+      "/api/art/engraved-measuring-cups-spoons-peeler-kit?v=1",
+      "/api/art/engraved-measuring-cups-spoons-peeler-kit?v=2",
+      "/api/art/engraved-measuring-cups-spoons-peeler-kit?v=3",
+      "/api/art/engraved-measuring-cups-spoons-peeler-kit?v=4",
+    ],
     specs: {
       Cups: "1/4, 1/3, 1/2, 2/3, 3/4, and 1 Cup (ml engraved)",
       Spoons: "1/4 tsp, 1/2 tsp, 1 tsp, 1/2 tbsp, 1 tbsp (Slim Rectangular)",
@@ -647,6 +744,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
       "Permanently stamped ml & tsp markings never rub off",
       "Includes razor-sharp swivel Y-peeler for effortless prep",
     ],
+    offers: DEFAULT_OFFERS,
     rating: 4.9,
     reviewCount: 178,
     isFeatured: true,
@@ -657,8 +755,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-PR-001-SS",
         label: "Brushed Steel (11-Pc)",
         colorHex: "#9CA3AF",
-        priceCents: 2200,
-        compareAtCents: 2900,
+        priceCents: 84900,
+        compareAtCents: 119900,
+        negotiatedCents: 75900,
         stockQty: 49,
       },
       {
@@ -666,8 +765,9 @@ export const SEED_PRODUCTS: SeedProduct[] = [
         sku: "DLC-PR-001-BR",
         label: "Warm Brass Finish (11-Pc)",
         colorHex: "#D4AF6A",
-        priceCents: 2500,
-        compareAtCents: 3300,
+        priceCents: 99900,
+        compareAtCents: 139900,
+        negotiatedCents: 89900,
         stockQty: 31,
       },
     ],

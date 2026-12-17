@@ -47,8 +47,18 @@ export function QuickAddSheet() {
     selectedVariant.compareAtCents
   );
 
+  const hasNegotiatedDeal = Boolean(
+    selectedVariant.negotiatedCents &&
+      selectedVariant.negotiatedCents < selectedVariant.priceCents
+  );
+  const effectiveUnitCents =
+    hasNegotiatedDeal && selectedVariant.negotiatedCents
+      ? selectedVariant.negotiatedCents
+      : selectedVariant.priceCents;
+
   const whatsappHref = buildWhatsAppOrderUrl({
     whatsappNumber,
+    useNegotiatedDeal: hasNegotiatedDeal,
     paymentMode,
     currency,
     origin,
@@ -60,6 +70,7 @@ export function QuickAddSheet() {
         image: product.images[0] || "/icon.svg",
         quantity: qty,
         unitCents: selectedVariant.priceCents,
+        negotiatedCents: selectedVariant.negotiatedCents,
       },
     ],
   });
@@ -252,7 +263,7 @@ export function QuickAddSheet() {
             <span>
               WhatsApp •{" "}
               {formatTotalWithPaymentMode(
-                selectedVariant.priceCents * qty,
+                effectiveUnitCents * qty,
                 isCod,
                 currency
               )}

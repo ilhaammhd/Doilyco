@@ -14,6 +14,7 @@ export interface WhatsAppLineItem {
   image: string;
   quantity: number;
   unitCents: number;
+  negotiatedCents?: number | null;
 }
 
 export function toAbsoluteUrl(pathOrUrl: string, origin: string): string {
@@ -29,6 +30,7 @@ export function toAbsoluteUrl(pathOrUrl: string, origin: string): string {
 export function buildWhatsAppOrderUrl(params: {
   whatsappNumber: string;
   items: WhatsAppLineItem[];
+  useNegotiatedDeal?: boolean;
   paymentMode?: OrderPaymentMode;
   currency?: CurrencyCode;
   origin?: string;
@@ -53,7 +55,14 @@ export function buildWhatsAppOrderUrl(params: {
   let subtotalCents = 0;
 
   params.items.forEach((item, index) => {
-    const lineTotal = item.unitCents * item.quantity;
+    const effectiveUnit =
+      params.useNegotiatedDeal &&
+      item.negotiatedCents &&
+      item.negotiatedCents > 0
+        ? item.negotiatedCents
+        : item.unitCents;
+
+    const lineTotal = effectiveUnit * item.quantity;
     subtotalCents += lineTotal;
     const productUrl = toAbsoluteUrl(`/product/${item.slug}`, origin);
     const imageUrl = toAbsoluteUrl(item.image, origin);
@@ -63,7 +72,11 @@ export function buildWhatsAppOrderUrl(params: {
       `   Option: ${item.variantLabel} | Qty: ${item.quantity} | ${formatMoney(
         lineTotal,
         currency
-      )}`
+      )}${
+        params.useNegotiatedDeal && item.negotiatedCents
+          ? " (Special Negotiated Deal Price)"
+          : ""
+      }`
     );
     lines.push(`   Product Link: ${productUrl}`);
     lines.push(`   Product Picture: ${imageUrl}`);

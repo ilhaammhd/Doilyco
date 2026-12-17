@@ -1,4 +1,4 @@
-export type CurrencyCode = "USD" | "INR";
+export type CurrencyCode = "INR" | "USD";
 
 export interface Category {
   id: string;
@@ -6,6 +6,7 @@ export interface Category {
   slug: string;
   description: string;
   icon: string;
+  image?: string | null;
   accentColor: string;
   sortOrder: number;
   productCount?: number;
@@ -17,8 +18,9 @@ export interface ProductVariant {
   sku: string;
   label: string;
   colorHex: string | null;
-  priceCents: number;
-  compareAtCents: number | null;
+  priceCents: number; // Stored in exact INR Paise (₹1 = 100)
+  compareAtCents: number | null; // MRP in exact INR Paise
+  negotiatedCents: number | null; // Special / Negotiated Price in exact INR Paise
   stockQty: number;
 }
 
@@ -46,6 +48,7 @@ export interface Product {
   images: string[];
   specs: Record<string, string>;
   highlights: string[];
+  offers: string[];
   rating: number;
   reviewCount: number;
   isFeatured: boolean;
@@ -66,6 +69,7 @@ export interface CartItem {
   image: string;
   unitCents: number;
   compareAtCents: number | null;
+  negotiatedCents?: number | null;
   quantity: number;
   maxStock: number;
 }

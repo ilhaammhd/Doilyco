@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Category, Product } from "@/types";
-import { STORE_DIVISIONS } from "@/lib/divisions";
 import { useShopStore } from "@/store/useShopStore";
 import { ProductCard } from "@/components/product/ProductCard";
 import { DoilycoDailyComingSoon } from "@/components/home/DoilycoDailyComingSoon";
@@ -39,14 +38,16 @@ export function ZeptoSplitCategoriesClient({ categories, products }: Props) {
     setMounted(true);
   }, []);
 
-  // Measure exact remaining viewport height so Left Sidebar & Right Grid scroll 100% independently
   useEffect(() => {
     function updateHeight() {
       if (!shellRef.current) return;
       const top = shellRef.current.getBoundingClientRect().top;
       const isMobile = window.innerWidth < 768;
       const bottomNavOffset = isMobile ? 56 : 0;
-      const available = Math.max(320, window.innerHeight - top - bottomNavOffset);
+      const available = Math.max(
+        320,
+        window.innerHeight - top - bottomNavOffset
+      );
       setPaneHeight(available);
     }
 
@@ -55,7 +56,6 @@ export function ZeptoSplitCategoriesClient({ categories, products }: Props) {
     return () => window.removeEventListener("resize", updateHeight);
   }, [mounted, activeStore]);
 
-  // Reset right product pane scroll position to top when switching category in left sidebar
   useEffect(() => {
     if (rightPaneRef.current) {
       rightPaneRef.current.scrollTo({ top: 0, behavior: "smooth" });
@@ -64,25 +64,12 @@ export function ZeptoSplitCategoriesClient({ categories, products }: Props) {
 
   const currentStore = mounted ? activeStore : "homes";
 
-  const division = STORE_DIVISIONS.homes;
-  const storeCategories = useMemo(
-    () => categories.filter((c) => division.categorySlugs.includes(c.slug)),
-    [categories, division]
-  );
-
-  const storeProducts = useMemo(
-    () =>
-      products.filter(
-        (p) => p.categorySlug && division.categorySlugs.includes(p.categorySlug)
-      ),
-    [products, division]
-  );
-
+  // Dynamic categories: ALL categories in the DB (including newly created Admin categories!)
   const visibleProducts = useMemo(() => {
     const base =
       selectedSlug === "all"
-        ? storeProducts
-        : storeProducts.filter((p) => p.categorySlug === selectedSlug);
+        ? products
+        : products.filter((p) => p.categorySlug === selectedSlug);
 
     const list = [...base];
     if (sortBy === "price-asc") {
@@ -97,7 +84,7 @@ export function ZeptoSplitCategoriesClient({ categories, products }: Props) {
       );
     }
     return list;
-  }, [storeProducts, selectedSlug, sortBy]);
+  }, [products, selectedSlug, sortBy]);
 
   if (currentStore === "daily") {
     return <DoilycoDailyComingSoon />;
@@ -105,9 +92,8 @@ export function ZeptoSplitCategoriesClient({ categories, products }: Props) {
 
   const activeCategoryName =
     selectedSlug === "all"
-      ? "All Kitchen Utensils"
-      : storeCategories.find((c) => c.slug === selectedSlug)?.name ??
-        "Kitchen Utensils";
+      ? "All Products"
+      : categories.find((c) => c.slug === selectedSlug)?.name ?? "Products";
 
   return (
     <div
@@ -117,7 +103,7 @@ export function ZeptoSplitCategoriesClient({ categories, products }: Props) {
     >
       {/* INDEPENDENT SCROLL CONTAINER #1: LEFT CATEGORY SIDEBAR */}
       <aside
-        aria-label="Utensil category rail"
+        aria-label="Category rail"
         className="w-[88px] sm:w-52 h-full shrink-0 bg-white border-r border-[#E8E1D5] overflow-y-auto overscroll-contain py-2 pb-16 space-y-1"
       >
         <button
@@ -132,7 +118,7 @@ export function ZeptoSplitCategoriesClient({ categories, products }: Props) {
           )}
           <img
             src="/api/art/artisan-silicone-acacia-utensil-set?v=1"
-            alt="All Kitchen Utensils"
+            alt="All Products"
             className="w-11 h-11 sm:w-10 sm:h-10 rounded-xl object-cover bg-[#F9F6EF] border border-[#E8E1D5] shrink-0"
           />
           <span
@@ -142,12 +128,14 @@ export function ZeptoSplitCategoriesClient({ categories, products }: Props) {
                 : "font-medium text-[#5B6478]"
             }`}
           >
-            All Utensils
+            All ({products.length})
           </span>
         </button>
 
-        {storeCategories.map((cat) => {
+        {categories.map((cat) => {
           const active = selectedSlug === cat.slug;
+          const thumb =
+            cat.image || UTENSIL_CATEGORY_THUMBNAILS[cat.slug] || "/icon.svg";
           return (
             <button
               key={cat.id}
@@ -161,7 +149,7 @@ export function ZeptoSplitCategoriesClient({ categories, products }: Props) {
                 <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#1D2A49]" />
               )}
               <img
-                src={UTENSIL_CATEGORY_THUMBNAILS[cat.slug] || "/icon.svg"}
+                src={thumb}
                 alt={cat.name}
                 className="w-11 h-11 sm:w-10 sm:h-10 rounded-xl object-cover bg-[#F9F6EF] border border-[#E8E1D5] shrink-0"
               />
@@ -184,14 +172,13 @@ export function ZeptoSplitCategoriesClient({ categories, products }: Props) {
         ref={rightPaneRef}
         className="flex-1 h-full overflow-y-auto overscroll-contain p-2.5 sm:p-5 pb-24 space-y-3"
       >
-        {/* Sticky Sub-Header inside Right Scroll Pane */}
         <div className="sticky top-0 z-10 bg-[#F9F6EF]/95 backdrop-blur-xs pb-2 flex items-center justify-between gap-2">
           <div>
             <h1 className="font-extrabold text-sm sm:text-lg text-[#1D2A49]">
               {activeCategoryName}
             </h1>
             <p className="text-[11px] text-[#5B6478]">
-              {visibleProducts.length} kitchen utensils ready to ship
+              {visibleProducts.length} item(s) • Free Delivery
             </p>
           </div>
 

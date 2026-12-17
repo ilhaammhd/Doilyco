@@ -1,10 +1,13 @@
 import { CurrencyCode } from "@/types";
 
 export const COD_EXTRA_INR = 39;
-const USD_TO_INR_RATE = 85;
+const INR_TO_USD_RATE = 85;
 
-export function getInrAmount(centsUSD: number): number {
-  return Math.round((centsUSD / 100) * USD_TO_INR_RATE);
+// Note: All product prices (priceCents, compareAtCents, negotiatedCents)
+// are stored in exact INR Paise (₹1 = 100 paise) so ₹499 is stored as 49900
+// and always displays as exact ₹499 with zero rounding drift.
+export function getInrAmount(paiseINR: number): number {
+  return Math.round(paiseINR / 100);
 }
 
 export function formatInrDirect(rupees: number): string {
@@ -16,54 +19,51 @@ export function formatInrDirect(rupees: number): string {
 }
 
 export function formatMoney(
-  centsUSD: number,
+  paiseINR: number,
   currency: CurrencyCode = "INR"
 ): string {
-  if (currency === "INR") {
-    return formatInrDirect(getInrAmount(centsUSD));
+  const rupees = getInrAmount(paiseINR);
+  if (currency === "USD") {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 2,
+    }).format(rupees / INR_TO_USD_RATE);
   }
-
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-  }).format(centsUSD / 100);
+  return formatInrDirect(rupees);
 }
 
 export function formatCodCharge(currency: CurrencyCode = "INR"): string {
-  if (currency === "INR") {
-    return formatInrDirect(COD_EXTRA_INR);
+  if (currency === "USD") {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 2,
+    }).format(COD_EXTRA_INR / INR_TO_USD_RATE);
   }
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-  }).format(COD_EXTRA_INR / USD_TO_INR_RATE);
+  return formatInrDirect(COD_EXTRA_INR);
 }
 
 export function formatTotalWithPaymentMode(
-  subtotalCentsUSD: number,
+  subtotalPaiseINR: number,
   isCod: boolean,
   currency: CurrencyCode = "INR"
 ): string {
-  if (currency === "INR") {
-    const baseInr = getInrAmount(subtotalCentsUSD);
-    return formatInrDirect(baseInr + (isCod ? COD_EXTRA_INR : 0));
+  const baseInr = getInrAmount(subtotalPaiseINR) + (isCod ? COD_EXTRA_INR : 0);
+  if (currency === "USD") {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 2,
+    }).format(baseInr / INR_TO_USD_RATE);
   }
-
-  const baseUsd = subtotalCentsUSD / 100;
-  const codUsd = isCod ? COD_EXTRA_INR / USD_TO_INR_RATE : 0;
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-  }).format(baseUsd + codUsd);
+  return formatInrDirect(baseInr);
 }
 
 export function getDiscountPercent(
-  priceCents: number,
-  compareAtCents: number | null
+  pricePaise: number,
+  compareAtPaise: number | null
 ): number | null {
-  if (!compareAtCents || compareAtCents <= priceCents) return null;
-  return Math.round(((compareAtCents - priceCents) / compareAtCents) * 100);
+  if (!compareAtPaise || compareAtPaise <= pricePaise) return null;
+  return Math.round(((compareAtPaise - pricePaise) / compareAtPaise) * 100);
 }
